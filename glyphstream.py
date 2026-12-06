@@ -34,9 +34,6 @@ def start_video_encoding_flow():
         target_width = int(args[0])
         target_height = int(args[1])
         
-        if (not target_height.is_integer() or not target_width.is_integer()):
-            raise Exception("Invalid size provided.")
-        
         if (target_width > 80 or target_width < 10):
             raise Exception("Invalid width provided. (Range: 10-80)")
         
@@ -48,7 +45,7 @@ def start_video_encoding_flow():
         
     desired_fps: str = input("[GLYPHSTREAM] Set your desired FPS (Best range: 5-30): ")
         
-    if (not desired_fps.isnumeric()):
+    if (not desired_fps.isdigit()):
         raise Exception("Invalid FPS provided. Needs to be numeric.")
 
     if (int(desired_fps) < 1):
@@ -144,7 +141,7 @@ def start_video_playing_flow():
                 current_frame = frames[frame_idx]
                 rows: list[str] = []
                 for y in range(height):
-                    row_chars = [colorize(" ", current_frame.pixels[y*width+x].color) for x in range(width)]
+                    row_chars = [colorize(" ", current_frame.pixels[y*width+x]) for x in range(width)]
                     rows.append("".join(row_chars))
                 frame_buffer = "\n".join(rows)
                 print(terminal.move_xy(0,0) + frame_buffer, end="", flush=True)
@@ -165,7 +162,7 @@ class GlyphStream(Executable):
         for i, option in enumerate(options, 1):
             print(f"[{i}] -> {str(option).upper()}")
         choice: str = input("\nChoose: ")
-        if (not choice.isnumeric()):
+        if (not choice.isdigit()):
             raise Exception("Invalid argument passed.")
         if (not int(choice)-1 in range(0, len(options))):
             raise Exception("Invalid argument passed.")
