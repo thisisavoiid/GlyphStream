@@ -12,6 +12,7 @@ from helper import colorize, clear_terminal
 from frame import Frame
 from blessed import Terminal
 import os
+import sys
 
 def start_video_encoding_flow():
     video_path: str = input("[GLYPHSTREAM] Provide input path: ").strip('"').strip("'")
@@ -40,7 +41,7 @@ def start_video_encoding_flow():
             raise Exception("Invalid width provided. (Range: 10-80)")
         
         if (target_height > 150 or target_height < 25):
-            raise Exception("Invalid width provided. (Range: 25-150)")
+            raise Exception("Invalid height provided. (Range: 25-150)")
         
     except:
         raise Exception("An error occured while parsing desired resize dimensions. Try again.")
@@ -69,7 +70,7 @@ def start_video_encoding_flow():
     
     print("[GLYPHSTREAM] Saving parsed data...")
     parsed_data_saver: ParsedVideoDataSaver = ParsedVideoDataSaver()
-    file_location: Path = parsed_data_saver.save_data(".", video)
+    file_location: Path = parsed_data_saver.save_data(sys.path[0], video, os.path.split(video_path)[1].split(".", 1)[0])
     print("[GLYPHSTREAM] Done.")
     
     end_time = time.time()
@@ -98,15 +99,23 @@ def start_video_playing_flow():
     
     try:
         width, height = decoded_video_data.width, decoded_video_data.height
-        frames = decoded_video_data.frames
-        target_fps = decoded_video_data.target_fps   
     except AttributeError:
-        raise Exception("Old .glyph version detected. Please encode the file again in order to be able to play it.")
+        raise Exception("Couldn't parse video dimensions. Try again.")
+    
+    try:
+        frames = decoded_video_data.frames
+    except AttributeError:
+        print("[GLYPHSTREAM] Old .glyph version detected. Please encode the file again for more features.")
+
+    try:
+        target_fps = decoded_video_data.target_fps
+    except AttributeError:
+        print("[GLYPHSTREAM] Old .glyph version detected. Please encode the file again for more features.")
     
     print(f"[GLYPHSTREAM] Finished! Took: {round(end_time-start_time, 3)}s")
-    print(f"[GLYPHSTERAM] Parsed {len(decoded_video_data.frames)} Frames")
-    print(f"[GLYPHSTERAM] Video dimensions: {decoded_video_data.width}x{decoded_video_data.height}")
-    print(f"[GLYPHSTERAM] FPS: {decoded_video_data.target_fps}")
+    print(f"[GLYPHSTREAM] Parsed {len(decoded_video_data.frames)} Frames")
+    print(f"[GLYPHSTREAM] Video dimensions: {decoded_video_data.width}x{decoded_video_data.height}")
+    print(f"[GLYPHSTREAM] FPS: {decoded_video_data.target_fps}")
     
     time.sleep(3.0)
     

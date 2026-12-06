@@ -12,14 +12,14 @@ class VideoFrameSplitter:
                 success, img = vc.read()
                 if not success or img is None:
                     break
-                original_img_width, original_img_height, _ = img.shape
+                original_img_height, original_img_width, _ = img.shape
                 if (original_img_height < target_img_height) or (original_img_width < target_img_width):
-                    interp = cv2.INTER_AREA
+                    interpolation_mode = cv2.INTER_AREA
                 elif (original_img_height > target_img_height) or (original_img_width > target_img_width):
-                    interp = cv2.INTER_CUBIC
+                    interpolation_mode = cv2.INTER_CUBIC
                 else:
-                    interp = cv2.INTER_LINEAR 
-                resized = cv2.resize(img, target_frame_size, interpolation=cv2.INTER_LINEAR)
+                    interpolation_mode = cv2.INTER_LINEAR 
+                resized = cv2.resize(img, target_frame_size, interpolation=interpolation_mode)
                 img_arr.append(resized)
         finally:
             vc.release()
