@@ -14,8 +14,9 @@ from blessed import Terminal
 import os
 
 def start_video_encoding_flow():
-    video_path: str = input("[GLYPHSTREAM] Provide input path: ")
+    video_path: str = input("[GLYPHSTREAM] Provide input path: ").strip('"').strip("'")
     
+    print(video_path)
     if (not os.path.exists(video_path)):
         raise Exception("Invalid video path. Check if file exists and run again.")
     
@@ -77,8 +78,11 @@ def start_video_encoding_flow():
     print(f"[GLYPHSTREAM] Your encoded file has been saved to '{file_location.absolute()}'.")
 
 def start_video_playing_flow():
-    data_path: str = input("[GLYPHSTREAM] Provide input path: ")
+    data_path: str = input("[GLYPHSTREAM] Provide input path: ").strip('"').strip("'")
     
+    if (not os.path.exists(data_path)):
+        raise Exception("Invalid .glyph data file path. Check if file exists and run again.")
+        
     print("[GLYPHSTREAM] Decoding video...")
     
     start_time = time.time()
