@@ -19,7 +19,7 @@ class VideoFrameSplitter:
                     interp = cv2.INTER_CUBIC
                 else:
                     interp = cv2.INTER_LINEAR 
-                resized = cv2.resize(img, (90, 30), interpolation=cv2.INTER_LINEAR)
+                resized = cv2.resize(img, target_frame_size, interpolation=cv2.INTER_LINEAR)
                 img_arr.append(resized)
         finally:
             vc.release()
