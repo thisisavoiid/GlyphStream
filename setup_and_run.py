@@ -1,6 +1,7 @@
 import subprocess
 import sys
 import importlib.util
+from helper import clear_terminal
 
 REQUIRED = [
     "numpy",
@@ -35,9 +36,9 @@ if __name__ == "__main__":
     try:
         install_missing()
         print("[GLYPHSTREAM] Starting GlyphStream...\n")
-        # Import and run your main entry point
+        clear_terminal()
         from glyphstream import GlyphStream
         GlyphStream().execute()
     except Exception as e:
-        print(f"\n[GLYPHSTREAM] Failed: {e}")
+        print(f"[GLYPHSTREAM] A fatal error occured while running GlyphStream:\n{e}")
         input("\nPress Enter to exit...")
