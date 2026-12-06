@@ -63,7 +63,7 @@ def start_video_encoding_flow():
     
     print("[GLYPHSTREAM] Parsing frame data...")
     data_parser: FrameDataParser = FrameDataParser()
-    video: Video = data_parser.parse_data(frames_raw)
+    video: Video = data_parser.parse_data(frames_raw, int(desired_fps))
     print("[GLYPHSTREAM] Done.")
     
     print("[GLYPHSTREAM] Saving parsed data...")
