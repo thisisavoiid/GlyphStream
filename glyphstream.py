@@ -92,7 +92,7 @@ def start_video_playing_flow():
     height: int = 0
     
     target_fps: int = 30 # FALLBACK
-    frames: list[Frame] = []
+    frames_raw: list[Frame] = []
     
     try:
         width, height = decoded_video_data.width, decoded_video_data.height
@@ -100,7 +100,7 @@ def start_video_playing_flow():
         raise Exception("Couldn't parse video dimensions. Try again.")
     
     try:
-        frames = decoded_video_data.frames
+        frames_raw = decoded_video_data.frames
     except AttributeError:
         print("[GLYPHSTREAM] Old .glyph version detected. Please encode the file again for more features.")
 
@@ -113,14 +113,10 @@ def start_video_playing_flow():
     print(f"[GLYPHSTREAM] Parsed {len(decoded_video_data.frames)} Frames")
     print(f"[GLYPHSTREAM] Video dimensions: {decoded_video_data.width}x{decoded_video_data.height}")
     print(f"[GLYPHSTREAM] FPS: {decoded_video_data.target_fps}")
-    
-    time.sleep(3.0)
-    
-    clear_terminal()
         
     print(f"[GLYPHSTREAM] Initializing player...")
     
-    if not frames:
+    if not frames_raw:
         raise Exception("No frames found. Aborted video player.")  
     
     terminal: Terminal = Terminal()
@@ -128,23 +124,30 @@ def start_video_playing_flow():
     frame_idx: int = 0
     frame_delay: float = 1 / target_fps
     
-    frame_buffer: str = ""
+    print(f"[GLYPHSTREAM] Done.")
+    
+    print(f"[GLYPHSTREAM] Caching frames...")
+    
+    pre_rendered_frames: list[str] = []
+    
+    for frame in frames_raw:
+        rows: list[str] = []
+        for y in range(height):
+            row_chars = [colorize(" ", frame.pixels[y*width+x]) for x in range(width)]
+            rows.append("".join(row_chars))
+        pre_rendered_frames.append("\n".join(rows))
+    
+    print(f"[GLYPHSTREAM] Done.")
     
     clear_terminal()
     
     with terminal.hidden_cursor():
         try:
             while True:
-                if (frame_idx >= len(frames)):
+                if (frame_idx >= len(frames_raw)):
                     frame_idx = 0
-                frame_buffer = ""
-                current_frame = frames[frame_idx]
-                rows: list[str] = []
-                for y in range(height):
-                    row_chars = [colorize(" ", current_frame.pixels[y*width+x]) for x in range(width)]
-                    rows.append("".join(row_chars))
-                frame_buffer = "\n".join(rows)
-                print(terminal.move_xy(0,0) + frame_buffer, end="", flush=True)
+                current_frame = pre_rendered_frames[frame_idx]
+                print(terminal.move_xy(0,0) + current_frame, end="", flush=True)
                 time.sleep(frame_delay)
                 frame_idx+=1
         except KeyboardInterrupt:
