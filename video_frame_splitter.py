@@ -1,0 +1,26 @@
+import cv2
+import numpy as np
+
+class VideoFrameSplitter:
+    def get_frames_from_video(self, path: str, target_frame_size: tuple) -> list[np.ndarray]:
+        img_arr: list[np.ndarray] = []
+        vc = cv2.VideoCapture(path)
+        target_img_width: int = target_frame_size[0]
+        target_img_height: int = target_frame_size[1]
+        try:
+            while True:
+                success, img = vc.read()
+                if not success or img is None:
+                    break
+                original_img_width, original_img_height, _ = img.shape
+                if (original_img_height < target_img_height) or (original_img_width < target_img_width):
+                    interp = cv2.INTER_AREA
+                elif (original_img_height > target_img_height) or (original_img_width > target_img_width):
+                    interp = cv2.INTER_CUBIC
+                else:
+                    interp = cv2.INTER_LINEAR 
+                resized = cv2.resize(img, (90, 30), interpolation=cv2.INTER_LINEAR)
+                img_arr.append(resized)
+        finally:
+            vc.release()
+        return img_arr
