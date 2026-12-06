@@ -41,4 +41,5 @@ if __name__ == "__main__":
         GlyphStream().execute()
     except Exception as e:
         print(f"[GLYPHSTREAM] A fatal error occured while running GlyphStream:\n{e}")
-        input("\nPress Enter to exit...")
+
+    input("\nPress Enter to exit...")
