@@ -14,9 +14,9 @@ class VideoFrameSplitter:
                     break
                 original_img_height, original_img_width, _ = img.shape
                 if (original_img_height < target_img_height) or (original_img_width < target_img_width):
-                    interpolation_mode = cv2.INTER_AREA
-                elif (original_img_height > target_img_height) or (original_img_width > target_img_width):
                     interpolation_mode = cv2.INTER_CUBIC
+                elif (original_img_height > target_img_height) or (original_img_width > target_img_width):
+                    interpolation_mode = cv2.INTER_AREA
                 else:
                     interpolation_mode = cv2.INTER_LINEAR 
                 resized = cv2.resize(img, target_frame_size, interpolation=interpolation_mode)
